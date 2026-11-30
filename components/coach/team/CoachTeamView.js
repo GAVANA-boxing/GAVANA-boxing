@@ -5,7 +5,7 @@
 // today's assignment, and one row per student (today's dots, last score, first → latest).
 import { loc } from "@/lib/loc";
 import { BENCHMARKS } from "@/lib/benchmarks";
-import { MAX_ROUNDS_PER_DAY, daysAgo } from "@/lib/coach/team";
+import { MAX_ROUNDS_PER_DAY, daysAgo, teamSummary } from "@/lib/coach/team";
 import { BRAND, btnPrimary, card, displayTitle, kickerDot, kickerPill, sectionLabel } from "@/components/ui/brand";
 
 const UP = "#34D399";
@@ -31,12 +31,21 @@ export default function CoachTeamView({ locale, team, students = [], now = Date.
     );
   }
 
-  const done = students.filter((s) => s.summary.doneToday).length;
   const goal = team.roundsPerDay;
+  const sum = teamSummary(students);
 
   return (
     <div style={wrap}>
       <Header L={L} />
+
+      {/* The team at a glance: who trained today, the week's volume, who is improving */}
+      {sum.total > 0 && (
+        <section data-testid="team-glance" style={{ ...card, padding: "16px 10px", marginBottom: 12, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", textAlign: "center" }}>
+          <Stat value={`${sum.doneToday}/${sum.total}`} label={L("Өнөөдөр", "오늘", "Today")} color={sum.doneToday === sum.total ? UP : BRAND.text} />
+          <Stat value={sum.weekRounds} label={L("7 хоногт раунд", "주간 라운드", "Rounds this week")} />
+          <Stat value={sum.measured ? `${sum.improving}/${sum.measured}` : "—"} label={L("Ахиж буй", "성장 중", "Improving")} color={sum.improving > 0 ? UP : BRAND.text} />
+        </section>
+      )}
 
       {/* Invite code */}
       <section style={{ ...card, padding: 18, display: "flex", alignItems: "center", gap: 12 }}>
@@ -79,11 +88,6 @@ export default function CoachTeamView({ locale, team, students = [], now = Date.
       <section style={{ ...card, padding: "16px 18px", marginTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <p style={sectionLabel}>{L("Шавь нар", "제자", "Students")} · {students.length}</p>
-          {students.length > 0 && (
-            <span style={{ fontSize: 13, color: done === students.length ? UP : BRAND.muted }}>
-              {L("Өнөөдөр", "오늘", "Today")} ✓ {done}/{students.length}
-            </span>
-          )}
         </div>
         {students.length === 0 ? (
           <p style={{ margin: "14px 0 4px", fontSize: 14, color: BRAND.muted }}>
@@ -95,6 +99,15 @@ export default function CoachTeamView({ locale, team, students = [], now = Date.
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+function Stat({ value, label, color = BRAND.text }) {
+  return (
+    <div style={{ minWidth: 0, padding: "0 4px" }}>
+      <div style={{ ...displayTitle, fontSize: 30, color }}>{value}</div>
+      <div style={{ fontSize: 12, color: BRAND.faint, marginTop: 4 }}>{label}</div>
     </div>
   );
 }

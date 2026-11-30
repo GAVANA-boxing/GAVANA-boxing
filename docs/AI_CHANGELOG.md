@@ -2,6 +2,10 @@
 
 One entry per cycle that changed code. Newest first.
 
+## Coach team: the whole team at a glance
+- `lib/coach/team.js teamSummary` (counts only) + a three-number card on top of "Миний шавь нар": today done/total, rounds this week, improving/measured ("—" when nobody has enough rounds). The duplicate "Өнөөдөр ✓ n/m" in the list header is removed.
+- Tests: 2 new in `coachTeam.test.js`; `coach-team` baselines regenerated and checked by eye.
+
 ## Coach rating is computed by the server (last open rules item from audit batch 2)
 - Before: any signed-in user could set any coach's `coachRating` (0–5) and `coachTotalReviews`; the client recomputed the average after a review and wrote it.
 - Now: `POST /api/coach/rating { coachId }` (`lib/coach/rating.js coachRatingFrom`) reads `coach_reviews` with the service account and writes the average (1 decimal) + count; no reviews → no rating written (never an invented 5). Both hooks (`useCoachProfileActions`, `useCoachDashboardActions`) call it instead of writing. Rules: `coachRating` / `coachTotalReviews` joined the server-only user keys and the open update branch is gone.
