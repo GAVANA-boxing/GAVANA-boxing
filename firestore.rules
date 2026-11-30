@@ -74,7 +74,9 @@ service cloud.firestore {
           "challengeAwardDay",
           "challengeAwardCount",
           "stats",
-          "publicXp"
+          "publicXp",
+          "coachRating",
+          "coachTotalReviews"
         ];
       }
       allow create: if isAuth() && request.auth.uid == userId
@@ -85,19 +87,12 @@ service cloud.firestore {
       // NOTE deploy order: set FIREBASE_SERVICE_ACCOUNT_BASE64 and confirm
       // /api/score/session works BEFORE deploying these rules — otherwise the
       // client fallback write is blocked and session saves fail.
+      // (coachRating / coachTotalReviews are server-only too: /api/coach/rating derives them from
+      // coach_reviews. Before, ANY signed-in user could set any coach's rating.)
       allow update: if (isAuth() && request.auth.uid == userId &&
           !("email" in request.resource.data &&
             request.resource.data.diff(resource.data).affectedKeys().hasAny(["email"])) &&
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyUserKeys())) ||
-        (isAuth() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "coachRating",
-          "coachTotalReviews"
-        ]) &&
-        request.resource.data.coachRating is number &&
-        request.resource.data.coachRating >= 0 &&
-        request.resource.data.coachRating <= 5 &&
-        request.resource.data.coachTotalReviews is number &&
-        request.resource.data.coachTotalReviews >= 0);
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyUserKeys()));
       allow delete: if false;
     }
 
