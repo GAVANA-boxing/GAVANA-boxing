@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   CODE_LENGTH, clampRounds, cleanDrill, cleanTeamName, dayStartMs, daysAgo, makeTeamCode, normalizeCode,
-  sortStudents, summarizeStudent, toMs,
+  sortStudents, summarizeStudent, teamSummary, toMs,
 } from "@/lib/coach/team";
 
 const H = 3_600_000;
@@ -80,3 +80,16 @@ describe("student summary", () => {
     expect(order.map((x) => x.name)).toEqual(["Anu", "Saraa", "Dorj", "Bat"]);
   });
 });
+
+describe("teamSummary", () => {
+  const st = (doneToday, week, delta) => ({ summary: { doneToday, week, glance: delta == null ? null : { delta } } });
+  it("counts done today, the week's rounds and who is improving among the measured", () => {
+    expect(teamSummary([st(true, 5, 1.2), st(false, 3, null), st(false, 4, -0.3), st(true, 2, 0.4)]))
+      .toEqual({ total: 4, doneToday: 2, weekRounds: 14, measured: 3, improving: 2 });
+  });
+  it("empty / junk → zeros, never throws", () => {
+    expect(teamSummary([])).toEqual({ total: 0, doneToday: 0, weekRounds: 0, measured: 0, improving: 0 });
+    expect(teamSummary([null, {}]).total).toBe(0);
+  });
+});
+
