@@ -90,16 +90,12 @@ export function useCoachProfileActions({
         createdAt: serverTimestamp(),
       });
 
-      // Recalculate average rating
-      const allReviews = await getDocs(query(collection(db, "coach_reviews"), where("coachId", "==", coachId)));
-      const ratings = allReviews.docs.map((d) => Number(d.data().rating)).filter(Number.isFinite);
-      const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 5;
-
-      const { updateDoc } = await import("firebase/firestore");
-      await updateDoc(doc(db, "users", coachId), {
-        coachRating: Number(avg.toFixed(1)),
-        coachTotalReviews: ratings.length,
-      });
+      // The server recomputes the coach's average from all reviews (clients can't write it).
+      user.getIdToken().then((token) => fetch("/api/coach/rating", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ coachId }),
+      })).catch(() => {});
 
       setReviews((prev) => [{ id: Date.now(), coachId, userId: user.uid, bookingId: eligibleBooking, rating: reviewRating, review: reviewText.trim(), createdAt: null }, ...prev]);
       setReviewSuccess(true);

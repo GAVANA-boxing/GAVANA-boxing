@@ -163,16 +163,13 @@ export function useCoachDashboardActions({ user, locale, t, requests, setRequest
       const coachData = coachSnap.exists() ? coachSnap.data() : {};
       const newCompleted = (Number(coachData.completedSessions) || 0) + 1;
 
-      // 3. Recalculate avg rating from reviews
-      const reviewsSnap = await getDocs(query(collection(db, "coach_reviews"), where("coachId", "==", user.uid)));
-      const ratings = reviewsSnap.docs.map((d) => Number(d.data().rating)).filter(Number.isFinite);
-      const avgRating = ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : Number(coachData.coachRating) || 5;
-
-      await updateDoc(coachRef, {
-        completedSessions: newCompleted,
-        coachRating: Number(avgRating.toFixed(1)),
-        coachTotalReviews: ratings.length,
-      });
+      await updateDoc(coachRef, { completedSessions: newCompleted });
+      // 3. The rating is recomputed by the server from the reviews (clients can't write it).
+      user.getIdToken().then((token) => fetch("/api/coach/rating", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ coachId: user.uid }),
+      })).catch(() => {});
       setCompletedSessions(newCompleted);
 
       // 4. Notify student

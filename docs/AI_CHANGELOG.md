@@ -2,6 +2,11 @@
 
 One entry per cycle that changed code. Newest first.
 
+## Coach rating is computed by the server (last open rules item from audit batch 2)
+- Before: any signed-in user could set any coach's `coachRating` (0–5) and `coachTotalReviews`; the client recomputed the average after a review and wrote it.
+- Now: `POST /api/coach/rating { coachId }` (`lib/coach/rating.js coachRatingFrom`) reads `coach_reviews` with the service account and writes the average (1 decimal) + count; no reviews → no rating written (never an invented 5). Both hooks (`useCoachProfileActions`, `useCoachDashboardActions`) call it instead of writing. Rules: `coachRating` / `coachTotalReviews` joined the server-only user keys and the open update branch is gone.
+- Tests: `coachRating.test.js` (3), rules +4 → emulator 153/153, vitest 712. The API route itself needs the service account (not run end to end). Coach marketplace is a hidden feature, so no visible change. QPay: postponed by the owner (2026-11-30).
+
 ## Pro by bank transfer (card payments are closed; owner: "Hii" — first revenue path)
 - People: `/pro` shows a "Банкаар төлөх" card (only when all four `NEXT_PUBLIC_PAY_BANK / _ACCOUNT / _HOLDER / _CONTACT` are set — otherwise the old "payments soon" note; nothing is invented): the owner's account, THEIR code `G-<8 chars of uid>` to write in the transfer note, and where to send it.
 - Owner: `/mn/admin` → "Pro олгох" (`/admin/pro`): type the code + 1 or 12 months → `POST /api/admin/grant-pro` (ADMIN_UIDS only, service account) finds the account by uid prefix (exactly one match, else 404/409), writes `subscription:"manual"`, `subscriptionTier:"pro"`, `proUntil`, logs the grant in server-only `pro_grants`. Paying while Pro is running extends from its end.

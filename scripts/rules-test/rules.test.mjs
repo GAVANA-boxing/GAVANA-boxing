@@ -196,6 +196,11 @@ await t("booking: coach cannot book a student with no request between them", ass
 await t("booking: coach cannot point at someone else's request", assertFails(setDoc(doc(carol, "coach_bookings/b4"), { ...booking, coachId: "carol" })));
 await t("booking: no requestId at all is refused for a coach-made booking", assertFails(setDoc(doc(bob, "coach_bookings/b5"), { coachId: "bob", userId: "alice", date: "2026-12-03" })));
 await t("booking: a stranger cannot create one for others", assertFails(setDoc(doc(carol, "coach_bookings/b6"), { coachId: "bob", userId: "alice", requestId: "req1" })));
+// Coach rating is derived by the server from reviews — nobody sets it from a client.
+await t("coach rating: another user cannot set a coach's rating", assertFails(updateDoc(doc(bob, "users/alice"), { coachRating: 1, coachTotalReviews: 99 })));
+await t("coach rating: the coach cannot set their own rating", assertFails(updateDoc(doc(alice, "users/alice"), { coachRating: 5, coachTotalReviews: 500 })));
+await t("coach rating: coach can still update own completedSessions", assertSucceeds(updateDoc(doc(alice, "users/alice"), { completedSessions: 3 })));
+await t("coach rating: signup cannot start with a rating", assertFails(setDoc(doc(env.authenticatedContext("gina").firestore(), "users/gina"), { ...signup, coachRating: 5 })));
 console.log(results.join("\n"));
 if (results.some((r) => r.startsWith("FAIL"))) process.exitCode = 1;
 await env.cleanup();
