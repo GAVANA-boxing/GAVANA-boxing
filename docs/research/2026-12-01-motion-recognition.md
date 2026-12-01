@@ -82,3 +82,33 @@ Landmarks dumped at 10 and 30 fps; 5 and 3.3 fps made by dropping frames from th
   the answer will come from real sessions.
 - Recording protocol + consent form for a multi-person test set: `recording-protocol-mn.md`.
 
+## 8. Round 3: first free shadowboxing clip from the owner (2026-12-01)
+One 11.8 s clip (1080×1920, 30 fps, outdoors in hard sunlight, phone on a stand, fighter moves and
+turns). Not committed anywhere; landmarks not stored in the repo. Real stack, lite @ 10 fps.
+
+- Detector: **9 punches** (4 cross, 2 jab, 3 hook as typed). `full` model: 12.
+- Truth by eye from 10 fps stills (approximate — small figure, one labeller, ±2): **about 14 clear
+  punches**, none in the first 2 s (guard / bouncing only).
+- So roughly 8 of ~14 found (≈ 57%) plus **1 phantom during guard** (0.6 s). `full` gave 2 detections
+  in that same guard-only stretch — more detections, not better ones.
+- Where it failed (seen on the stills, not yet confirmed from the per-frame signals):
+  1. 4.0–6.0 s the fighter turns side-on and then away from the camera and keeps punching
+     (≈ 5 punches) — 1 detected. The rules assume a front view.
+  2. 9.8–11.4 s a fast run of ≈ 5 straight punches — 2 detected (cooldown / recoil merges them).
+  3. A low straight (body shot) at ≈ 2.2 s was typed "hook".
+- Meaning: on the controlled one-person clips recall is 0.87–0.90; on the first real free
+  shadowboxing it is roughly 0.6 with a phantom. The lab number does not transfer.
+- Next: per-frame trace of the missed punches (which gate rejected each), then decide between
+  loosening gates (risk: phantoms) and telling the user to stay facing the camera.
+- Per-frame trace (done, same clip) — two mechanisms, both visible in the detector's own reject log:
+  1. **Body scale collapses when the fighter turns.** Everything is normalised by the 2D shoulder
+     width; side-on it drops from 0.16 to 0.03–0.10 of the frame, so both hands' normalised
+     velocities explode together and the "phone jerk" gate fires (13 rejects on the right hand,
+     3 on the left; "body" gate 9 more).
+  2. **The hand stays in `recoiling` for ~1 s** in continuous shadowboxing (left 4.2→5.1 s, right
+     4.8→5.5 s, left 10.5→11.4 s): it never returns to the calibrated guard spot, so that hand's next
+     punches cannot start. This is why fast runs lose most punches.
+- Candidate fixes (NOT made yet — each needs the 6-clip fixture to stay at 35/39 with 0 phantoms and
+  this clip to improve): a turn-robust body scale (e.g. the larger of shoulder width and a fraction
+  of the shoulder–hip length), and a recoil time-out.
+
