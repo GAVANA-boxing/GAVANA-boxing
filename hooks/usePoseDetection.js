@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { computePoseMetrics, poseMetricsScore, computeFinalScore, lowerBodyVisible } from "@/lib/mediapipePoseMetrics";
 import { PunchPhaseDetector } from "@/lib/punchPhaseDetector";
 import { ComboSequencer } from "@/lib/comboSequencer";
-import { generateCoachingMessages, computeVelocityStats, computePunchBreakdown, computeSessionConfidence } from "@/lib/cinematicCoaching";
+import { generateCoachingMessages, computeVelocityStats, computePunchBreakdown, computeSessionConfidence, medianInterval } from "@/lib/cinematicCoaching";
 import { analyzeSession } from "@/lib/boxingIntelligence";
 import { DefensiveDetector } from "@/lib/defensiveDetector";
 import { funnel, FUNNEL } from "@/lib/funnel";
@@ -114,6 +114,8 @@ export function usePoseDetection({ videoRef, isActive, stance = "orthodox", load
   // Diagnostic counters (refs — never cause re-renders)
   const frameAttemptRef = useRef(0);
   const detectCountRef  = useRef(0);
+  const intervalsRef    = useRef([]);   // ms between analysed frames this round (device speed)
+  const lastDetectRef   = useRef(0);
   const fpsCountRef     = useRef(0);
   const fpsRef          = useRef(0);
   const lastFpsTickRef  = useRef(0);
@@ -194,6 +196,8 @@ export function usePoseDetection({ videoRef, isActive, stance = "orthodox", load
           // 3D replay: metric, hip-centred world landmarks when available.
           replayRef.current.push(res.worldLandmarks?.[0] || landmarks, Date.now());
           detectCountRef.current++;
+          if (lastDetectRef.current && intervalsRef.current.length < 3000) intervalsRef.current.push(now - lastDetectRef.current);
+          lastDetectRef.current = now;
           frameErrorRef.current = null;
           lowerBodyVisRef.current = lowerBodyVisible(smoothed);
 
@@ -244,6 +248,8 @@ export function usePoseDetection({ videoRef, isActive, stance = "orthodox", load
       latestLandmarksRef.current = null;
       filterRef.current.reset();
       detectCountRef.current = 0;
+      intervalsRef.current = [];
+      lastDetectRef.current = 0;
       frameAttemptRef.current = 0;
       visSamplesRef.current = [];
       detectorRef.current.reset();
@@ -291,6 +297,8 @@ export function usePoseDetection({ videoRef, isActive, stance = "orthodox", load
     }
 
     summary.frameCount = frames.length;
+    // How fast this device really analysed the round (null = too few frames to say).
+    summary.frameIntervalMs = medianInterval(intervalsRef.current);
 
     // Dominant camera quality across session frames
     const qualityCounts = {};
