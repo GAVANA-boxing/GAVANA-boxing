@@ -58,3 +58,27 @@ invented numbers.
 1. Recording protocol + consent form for our own test set (owner / gym needed).
 2. dt-normalised velocity in the detector, measured on the 6 clips at 10 and 30 fps.
 3. `full` vs `lite` and fps A/B on real phones (needs devices).
+
+## 7. Round 2 (same day): frame rate — measured
+Real stack (MediaPipe lite in Chromium → detector), 6 labelled clips, 39 punches, stance southpaw.
+Landmarks dumped at 10 and 30 fps; 5 and 3.3 fps made by dropping frames from the 10 fps dump.
+
+| frames fed to the detector | punches found | phantoms |
+|---|---|---|
+| 10 fps (what the app does: 100 ms throttle) | 34/39 | 1 |
+| 30 fps (every frame) | 28/39 | 1 |
+| 5 fps | 23/39 | 1 |
+| 3.3 fps | 12/39 | 1 |
+| 5 fps + linear interpolation back to 10 fps | 24/39 | 1 |
+| 3.3 fps + interpolation | 15/39 | 0 |
+
+- The detector only works at the rate it was tuned for. 30 fps is not a production problem (the app
+  throttles to 100 ms) but it means "raise the sampling rate" is NOT a free win — it needs a re-tune.
+- A phone that cannot reach ~10 pose frames/s loses a third or more of the punches, and interpolating
+  the missing frames does not recover them (tried, discarded). So this cannot be fixed in the
+  detector; the round must be marked low confidence instead (done, see AI_CHANGELOG).
+- (The 34/39 + 1 phantom here vs 35/39 + 0 in the CI fixture: fresh landmark dumps, same clips.)
+- Not measured: which real phones fall below 10 fps. `frameIntervalMs` is now stored per round, so
+  the answer will come from real sessions.
+- Recording protocol + consent form for a multi-person test set: `recording-protocol-mn.md`.
+

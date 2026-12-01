@@ -2,6 +2,12 @@
 
 One entry per cycle that changed code. Newest first.
 
+## Slow devices: a round analysed below ~7 fps is low confidence (motion-recognition round 2)
+- Measured (docs/research/2026-12-01-motion-recognition.md §7): the detector finds 34/39 punches at 10 fps, 23/39 at 5 fps, 12/39 at 3.3 fps; interpolating missing frames does not help (tried, removed).
+- `hooks/usePoseDetection.js` records the gaps between analysed frames; `summary.frameIntervalMs` = their median (null under 10 gaps). `lib/cinematicCoaching.js computeSessionConfidence`: `frameIntervalMs >= 150` → "low" (so the score is capped at 7.5 and the result screen shows the camera tips). The 150 ms line sits between the two measured points (100 ms good, 200 ms bad); it is a judgment, not a measured threshold.
+- `lib/punchPhaseDetector.js` NOT modified. Tests: `sessionConfidence.test.js` (4); vitest 725; CV suite re-run.
+- `docs/research/recording-protocol-mn.md`: how to record a multi-person test set + consent form (draft; have a lawyer check before wide use).
+
 ## Round score: only measured parts count (owner brief "AI Motion Recognition & Performance Scoring", round 1)
 - `lib/mediapipePoseMetrics.js`: new `blendScore` + `SCORE_WEIGHTS` (punch quality 0.45, guard recovery 0.25, rhythm 0.15, pose 0.15). A part that was not measured is left out and the rest re-weighted (before: guard/rhythm/pose defaulted to 50). Detection confidence (was 15% of the score, default 70) is no longer a skill component — it still caps the score in `finalRoundScore`.
 - Effect: scores of rounds with few punches move (e.g. punch quality 90 alone: 5.9 → 9.0; quality 20 alone: 4.9 → 2.0); XP uses the same score. Not validated against a coach's rating — no such data exists yet.
