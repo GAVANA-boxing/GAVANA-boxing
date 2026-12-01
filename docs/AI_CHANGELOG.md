@@ -2,6 +2,12 @@
 
 One entry per cycle that changed code. Newest first.
 
+## Round score: only measured parts count (owner brief "AI Motion Recognition & Performance Scoring", round 1)
+- `lib/mediapipePoseMetrics.js`: new `blendScore` + `SCORE_WEIGHTS` (punch quality 0.45, guard recovery 0.25, rhythm 0.15, pose 0.15). A part that was not measured is left out and the rest re-weighted (before: guard/rhythm/pose defaulted to 50). Detection confidence (was 15% of the score, default 70) is no longer a skill component — it still caps the score in `finalRoundScore`.
+- Effect: scores of rounds with few punches move (e.g. punch quality 90 alone: 5.9 → 9.0; quality 20 alone: 4.9 → 2.0); XP uses the same score. Not validated against a coach's rating — no such data exists yet.
+- Research notes, dataset licence findings and what could not be verified: `docs/research/2026-12-01-motion-recognition.md`. Detector baseline re-run unchanged (macro F1 0.904 on the 6 one-fighter clips). `lib/punchPhaseDetector.js` not modified.
+- Tests: `blendScore.test.js` (7); vitest 721.
+
 ## Coach team: the whole team at a glance
 - `lib/coach/team.js teamSummary` (counts only) + a three-number card on top of "Миний шавь нар": today done/total, rounds this week, improving/measured ("—" when nobody has enough rounds). The duplicate "Өнөөдөр ✓ n/m" in the list header is removed.
 - Tests: 2 new in `coachTeam.test.js`; `coach-team` baselines regenerated and checked by eye.
