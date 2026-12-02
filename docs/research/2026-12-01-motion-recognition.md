@@ -139,3 +139,19 @@ any hand, ±0.6 s; "extra" = detections with no labelled peak, which includes pu
   percentages are not. CV suite 13/13 (one earlier run of the same code reported 12 passed with no
   failure listed; not reproduced).
 
+## 10. Round 5 (2026-12-02): third free clip — the best-case view
+10.5 s, 60 fps source, outdoors, even light, **front view, full body**, free shadowboxing with hooks
+and overhands; from ≈ 8.5 s the fighter stops and walks toward the camera in guard. Not committed.
+(Two more uploads, IMG_6181 / IMG_6182, are the clips already in the fixture — same durations.)
+
+- Detector (with the §9 change), lite @ 10 fps: **16 punches** — 8 "jab", 6 "cross", 2 "hook".
+- By eye (6 fps stills, one labeller): **≈ 16–18 punches, all before ≈ 8.3 s**, at least 5 of them
+  hooks / overhands.
+- Count: 14 detections fall inside the action (≈ 14 of ≈ 17) and **2 are after it** (8.5 s, 10.0 s —
+  while he walks toward the camera with his hands up). So the total looks right partly by accident.
+- Type: hooks and overhands thrown in combination are mostly typed jab / cross. Typing was built on
+  single, isolated hooks.
+- Pattern across the three clips: counting during action is now roughly 70–85%; **phantoms appear
+  when the fighter is NOT punching** (standing at the start of clip 1, walking in clip 3). That is
+  the next target, then typing in combinations.
+
