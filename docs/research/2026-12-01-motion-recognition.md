@@ -82,3 +82,60 @@ Landmarks dumped at 10 and 30 fps; 5 and 3.3 fps made by dropping frames from th
   the answer will come from real sessions.
 - Recording protocol + consent form for a multi-person test set: `recording-protocol-mn.md`.
 
+## 8. Round 3: first free shadowboxing clip from the owner (2026-12-01)
+One 11.8 s clip (1080×1920, 30 fps, outdoors in hard sunlight, phone on a stand, fighter moves and
+turns). Not committed anywhere; landmarks not stored in the repo. Real stack, lite @ 10 fps.
+
+- Detector: **9 punches** (4 cross, 2 jab, 3 hook as typed). `full` model: 12.
+- Truth by eye from 10 fps stills (approximate — small figure, one labeller, ±2): **about 14 clear
+  punches**, none in the first 2 s (guard / bouncing only).
+- So roughly 8 of ~14 found (≈ 57%) plus **1 phantom during guard** (0.6 s). `full` gave 2 detections
+  in that same guard-only stretch — more detections, not better ones.
+- Where it failed (seen on the stills, not yet confirmed from the per-frame signals):
+  1. 4.0–6.0 s the fighter turns side-on and then away from the camera and keeps punching
+     (≈ 5 punches) — 1 detected. The rules assume a front view.
+  2. 9.8–11.4 s a fast run of ≈ 5 straight punches — 2 detected (cooldown / recoil merges them).
+  3. A low straight (body shot) at ≈ 2.2 s was typed "hook".
+- Meaning: on the controlled one-person clips recall is 0.87–0.90; on the first real free
+  shadowboxing it is roughly 0.6 with a phantom. The lab number does not transfer.
+- Next: per-frame trace of the missed punches (which gate rejected each), then decide between
+  loosening gates (risk: phantoms) and telling the user to stay facing the camera.
+- Per-frame trace (done, same clip) — two mechanisms, both visible in the detector's own reject log:
+  1. **Body scale collapses when the fighter turns.** Everything is normalised by the 2D shoulder
+     width; side-on it drops from 0.16 to 0.03–0.10 of the frame, so both hands' normalised
+     velocities explode together and the "phone jerk" gate fires (13 rejects on the right hand,
+     3 on the left; "body" gate 9 more).
+  2. **The hand stays in `recoiling` for ~1 s** in continuous shadowboxing (left 4.2→5.1 s, right
+     4.8→5.5 s, left 10.5→11.4 s): it never returns to the calibrated guard spot, so that hand's next
+     punches cannot start. This is why fast runs lose most punches.
+- Candidate fixes (NOT made yet — each needs the 6-clip fixture to stay at 35/39 with 0 phantoms and
+  this clip to improve): a turn-robust body scale (e.g. the larger of shoulder width and a fraction
+  of the shoulder–hip length), and a recoil time-out.
+
+## 9. Round 4 (2026-12-02): second clip + first detector change
+Second clip from the owner: 12.5 s, gym, dim light, **side view** (fighter punches toward the bags),
+a different person. Not committed. Detector (before): 6 punches, **all typed "hook"**; by eye ≈ 11–13
+(mostly lead-hand straights; 10 confident peaks used below). Arm visibility median 0.41.
+
+Correction to §8: the trace's "shoulder width collapses" reading was wrong — the detector already
+uses the 3D shoulder distance with a floor. The jerk-gate rejections come from both wrists moving
+fast at once in combinations.
+
+Experiment (variants of the detector, same landmark dumps; new-clip truth = approximate peaks by eye,
+any hand, ±0.6 s; "extra" = detections with no labelled peak, which includes punches I was not sure of):
+
+| variant | official fixture (CI, 39 punches) | fresh dumps of the 6 clips | clip 1 (14) | clip 2 (10) |
+|---|---|---|---|---|
+| before | recall 0.897, 0 phantoms, macro F1 0.904 | 34/39, 1 ph | 7, 2 extra | 4, 1 extra |
+| A: jerk gate only while both hands idle | recall 0.872, **1 phantom** | 34/39 | 7, 3 extra | 5, 1 extra |
+| **B: recoil ends at peak−30° or 450 ms** | **recall 0.923, 0 phantoms, macro F1 0.923** | 35/39, 1 ph | **10**, 1 extra | **7**, 1 extra |
+| A + B | recall 0.897, 1 phantom (CI test fails) | 35/39 | 11, 2 extra | 8, 1 extra |
+
+- Shipped **B only**. A helps the new clips a little but brings back a rear-hand echo on the lead-hook
+  fixture, so it is rejected. B is stable across 400–450 ms / 20–30° (same results).
+- Still wrong after B: the phantom during guard on clip 1; every side-view punch is typed "hook"
+  (typing assumes a front view) — count is usable from the side, type is not.
+- Caveat: two clips, truth by one labeller from small stills. Direction is clear, the exact
+  percentages are not. CV suite 13/13 (one earlier run of the same code reported 12 passed with no
+  failure listed; not reproduced).
+
