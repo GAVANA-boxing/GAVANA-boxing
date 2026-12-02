@@ -173,3 +173,34 @@ What would separate them needs data we do not have: labelled no-punch footage (s
 walking, feints) and then either a depth/forward-reach feature tuned on it or a small learned
 classifier on the landmark window. Requested from the owner.
 
+## 12. Round 7 (2026-12-02): freely licensed clips, run on the owner's laptop — and what they show
+Commons was reachable from the cloud session only for search (downloads refused by its robot policy),
+so the owner's laptop session downloaded two files in a browser, cut clips, labelled peaks by eye
+BEFORE running the system, and ran `scripts/punch-eval` (lite @ 10 fps, `lib/` unchanged from main).
+Sources: *Boxing Heavy Bag Analysis* (UncleSamPatriot, CC BY 4.0) and *(Objectif Tokyo 2020) Portrait
+Maïva Hamadouche* (Saint-Quentin-en-Yvelines, CC BY 3.0). Clips stay on the laptop; nothing in the repo.
+
+| clip | condition | truth | detected | matched | arm visibility (median) |
+|---|---|---|---|---|---|
+| clip01 | bag, from behind, full body | 6 | 5 | 3 | 0.18 |
+| clip02 | bag, from behind, partly slow motion | 2 | 1 | 1 | 0.12 |
+| clip03 | shadowboxing, side view | 5 | 3 | 2 | 0.26 |
+| clip04 | bag, side view, close, waist up | 4 | 9 | 2 | 0.31 |
+| idle01 | walking, shaking arms out | 0 | **4** | – | 0.39 |
+| idle02 | standing, talking | 0 | 0 | – | 0.89 |
+Total on the punching clips: recall 8/17, precision 8/18. One labeller, edited footage with camera cuts
+inside clips (the app never sees a cut), so these are indicative only.
+
+**The pattern over all 15 clips measured so far (arm visibility = median of the mean visibility of
+shoulders, elbows, wrists):**
+| arm visibility | clips | behaviour |
+|---|---|---|
+| 0.77–0.97 | 6 fixture clips, owner's clips 1 and 3, idle02 | 70–100% of punches found, 0–2 phantoms per clip |
+| 0.12–0.41 | owner's clip 2 (side), clip01–04, idle01 | about half found, as many wrong detections, types meaningless, 4 phantoms in 7.5 s idle |
+Nothing measured between 0.41 and 0.77.
+
+**Change:** `summary.armVisibility` is stored per round and `computeSessionConfidence` returns "low" below
+0.5 — the round is capped and shows the camera tips instead of a confident score. This does not make the
+detector better from the side or from behind; it stops the app from presenting those rounds as reliable.
+Not solved: phantoms in a well-seen front view (§11), punch types in combinations and from the side.
+

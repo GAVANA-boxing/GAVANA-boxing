@@ -2,6 +2,11 @@
 
 One entry per cycle that changed code. Newest first.
 
+## Rounds where the arms were poorly seen are low confidence (motion-recognition round 7)
+- 15 clips measured so far (6 fixture, 3 from the owner, 6 freely licensed ones cut and run on the owner's laptop): with median arm visibility ≥ 0.77 the detector finds 70–100% with 0–2 phantoms; at ≤ 0.41 (side / back view, bag in the way) about half the detections are wrong and idle walking produced 4 phantoms in 7.5 s. No data between.
+- `hooks/usePoseDetection.js`: `summary.armVisibility` = median of the per-frame arm visibility (already collected for the debug panel). `lib/cinematicCoaching.js computeSessionConfidence`: `< 0.5` → "low" (score cap 7.5 + camera tips).
+- Detector unchanged. Tests: 3 new in `sessionConfidence.test.js`; vitest 728; CV suite re-run. Table and caveats: docs/research/2026-12-01-motion-recognition.md §12.
+
 ## Detector: recoil ends when the elbow closes (first detector change of the motion-recognition work)
 - `lib/punchPhaseDetector.js` (the owner's 2026-12-01 brief lifts the earlier "do not touch" rule for measured improvements): a punch's recoil now ends at `peak − RECOIL_DROP_DEG (30°)` or after `RECOIL_TIMEOUT_MS` 450 ms (was: only under the 68° guard angle, or 900 ms). In free shadowboxing the guard is loose, the hand sat in "recoiling" ~1 s and could not start its next punch.
 - Measured: official fixture recall 0.897 → 0.923, precision 1.0, phantoms 0, macro F1 0.904 → 0.923 (`docs/evaluations/punch-baseline.json` regenerated). Owner's two new clips (approximate truth): 7/14 → 10/14 and 4/10 → 7/10, no more extra detections. Rejected variant (jerk gate only when idle): brings back a phantom on the fixture.
