@@ -113,8 +113,8 @@ turns). Not committed anywhere; landmarks not stored in the repo. Real stack, li
   of the shoulder–hip length), and a recoil time-out.
 
 ## 9. Round 4 (2026-12-02): second clip + first detector change
-Second clip from the owner: 12.5 s, gym, dim light, **side view** (fighter punches toward the bags),
-a different person. Not committed. Detector (before): 6 punches, **all typed "hook"**; by eye ≈ 11–13
+Second clip from the owner: 12.5 s, gym, dim light, **side view** (fighter punches toward the bags);
+the owner later confirmed all three free clips are of himself — so still ONE person in every test. Not committed. Detector (before): 6 punches, **all typed "hook"**; by eye ≈ 11–13
 (mostly lead-hand straights; 10 confident peaks used below). Arm visibility median 0.41.
 
 Correction to §8: the trace's "shoulder width collapses" reading was wrong — the detector already
@@ -154,4 +154,22 @@ and overhands; from ≈ 8.5 s the fighter stops and walks toward the camera in g
 - Pattern across the three clips: counting during action is now roughly 70–85%; **phantoms appear
   when the fighter is NOT punching** (standing at the start of clip 1, walking in clip 3). That is
   the next target, then typing in combinations.
+
+## 11. Round 6 (2026-12-02): phantoms while not punching — not separable with today's features
+The three phantoms seen by eye (clip 1 at 0.7 s standing; clip 3 at 8.6 s and 10.1 s walking) plus the
+one on fresh dumps of IMG_6155, compared with every real low-angle detection:
+
+| | peak elbow angle | extension | snap velocity | wrist travel |
+|---|---|---|---|---|
+| phantoms (4) | 35–56° | 0–0.12 | 0.038–0.114 | 0.31–0.47 |
+| real front-view straights with a low 2D angle (≥ 8 labelled, ~6 more by eye) | 28–59° | 0–2.1 | 0.015–0.099 | 0.32–0.67 |
+
+Example: real jab IMG_6153 @2.3 s = 51° / 0 / 0.039 / 0.41; phantom clip 3 @10.1 s = 35° / 0 / 0.038 / 0.38.
+A straight punch thrown at the camera barely opens the elbow in 2D, so it looks like a small hand
+movement in guard. **No threshold on these four numbers removes the phantoms without removing real
+jabs**, so no gate was added. Also: every one of these weak events gets confidence 0.8 ("high") —
+the confidence is not calibrated.
+What would separate them needs data we do not have: labelled no-punch footage (standing, bouncing,
+walking, feints) and then either a depth/forward-reach feature tuned on it or a small learned
+classifier on the landmark window. Requested from the owner.
 
