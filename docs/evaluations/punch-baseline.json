@@ -4,7 +4,7 @@
   "matchToleranceS": 0.6,
   "punches": 39,
   "detection": {
-    "recall": 0.897,
+    "recall": 0.923,
     "precision": 1,
     "phantoms": 0
   },
@@ -18,10 +18,10 @@
     },
     "cross": {
       "support": 10,
-      "predicted": 9,
-      "precision": 0.889,
-      "recall": 0.8,
-      "f1": 0.842
+      "predicted": 10,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9
     },
     "hook": {
       "support": 13,
@@ -31,7 +31,7 @@
       "f1": 0.87
     }
   },
-  "macroF1": 0.904,
+  "macroF1": 0.923,
   "confusion": {
     "jab": {
       "jab": 16,
@@ -41,9 +41,9 @@
     },
     "cross": {
       "jab": 0,
-      "cross": 8,
+      "cross": 9,
       "hook": 0,
-      "none": 2
+      "none": 1
     },
     "hook": {
       "jab": 0,
@@ -67,7 +67,7 @@
     "IMG_6156": {
       "kind": "straight",
       "truth": 12,
-      "matched": 11,
+      "matched": 12,
       "phantoms": 0
     },
     "IMG_6153": {

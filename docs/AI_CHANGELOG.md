@@ -2,6 +2,12 @@
 
 One entry per cycle that changed code. Newest first.
 
+## Detector: recoil ends when the elbow closes (first detector change of the motion-recognition work)
+- `lib/punchPhaseDetector.js` (the owner's 2026-12-01 brief lifts the earlier "do not touch" rule for measured improvements): a punch's recoil now ends at `peak − RECOIL_DROP_DEG (30°)` or after `RECOIL_TIMEOUT_MS` 450 ms (was: only under the 68° guard angle, or 900 ms). In free shadowboxing the guard is loose, the hand sat in "recoiling" ~1 s and could not start its next punch.
+- Measured: official fixture recall 0.897 → 0.923, precision 1.0, phantoms 0, macro F1 0.904 → 0.923 (`docs/evaluations/punch-baseline.json` regenerated). Owner's two new clips (approximate truth): 7/14 → 10/14 and 4/10 → 7/10, no more extra detections. Rejected variant (jerk gate only when idle): brings back a phantom on the fixture.
+- Not fixed: phantom during guard on clip 1; side-view punches all typed "hook". Details: docs/research/2026-12-01-motion-recognition.md §8–9.
+- Tests: vitest 725, CV 13/13. The new clips and their landmarks are not in the repo.
+
 ## Slow devices: a round analysed below ~7 fps is low confidence (motion-recognition round 2)
 - Measured (docs/research/2026-12-01-motion-recognition.md §7): the detector finds 34/39 punches at 10 fps, 23/39 at 5 fps, 12/39 at 3.3 fps; interpolating missing frames does not help (tried, removed).
 - `hooks/usePoseDetection.js` records the gaps between analysed frames; `summary.frameIntervalMs` = their median (null under 10 gaps). `lib/cinematicCoaching.js computeSessionConfidence`: `frameIntervalMs >= 150` → "low" (so the score is capped at 7.5 and the result screen shows the camera tips). The 150 ms line sits between the two measured points (100 ms good, 200 ms bad); it is a judgment, not a measured threshold.
