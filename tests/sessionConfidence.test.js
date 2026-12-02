@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeSessionConfidence, medianInterval, SLOW_FRAME_INTERVAL_MS } from "@/lib/cinematicCoaching";
+import { computeSessionConfidence, medianInterval, medianOf, SLOW_FRAME_INTERVAL_MS, LOW_ARM_VISIBILITY } from "@/lib/cinematicCoaching";
 
 const good = { frameCount: 120, cameraQuality: "full_body", visibilityGaps: [] };
 const punches = Array.from({ length: 8 }, () => ({ confidence: 0.9 }));
@@ -26,3 +26,19 @@ describe("medianInterval", () => {
     expect(medianInterval(Array(12).fill(210))).toBe(210);
   });
 });
+
+describe("arms the camera could not see well → low confidence", () => {
+  it("well-seen arms keep the confidence they earned", () => {
+    expect(computeSessionConfidence({ ...good, armVisibility: 0.87 }, punches)).toBe("high");
+    expect(computeSessionConfidence({ ...good, armVisibility: null }, punches)).toBe("high");
+  });
+  it("side / back view or hidden hands (measured: 0.12–0.41) → low", () => {
+    for (const v of [0.12, 0.31, 0.41, LOW_ARM_VISIBILITY - 0.01]) expect(computeSessionConfidence({ ...good, armVisibility: v }, punches)).toBe("low");
+    expect(computeSessionConfidence({ ...good, armVisibility: 0.77 }, punches)).toBe("high");
+  });
+  it("medianOf needs 10 frames", () => {
+    expect(medianOf([0.9, 0.9])).toBeNull();
+    expect(medianOf([...Array(9).fill(0.9), ...Array(4).fill(0.1)])).toBe(0.9);
+  });
+});
+

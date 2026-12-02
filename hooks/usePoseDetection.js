@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { computePoseMetrics, poseMetricsScore, computeFinalScore, lowerBodyVisible } from "@/lib/mediapipePoseMetrics";
 import { PunchPhaseDetector } from "@/lib/punchPhaseDetector";
 import { ComboSequencer } from "@/lib/comboSequencer";
-import { generateCoachingMessages, computeVelocityStats, computePunchBreakdown, computeSessionConfidence, medianInterval } from "@/lib/cinematicCoaching";
+import { generateCoachingMessages, computeVelocityStats, computePunchBreakdown, computeSessionConfidence, medianInterval, medianOf } from "@/lib/cinematicCoaching";
 import { analyzeSession } from "@/lib/boxingIntelligence";
 import { DefensiveDetector } from "@/lib/defensiveDetector";
 import { funnel, FUNNEL } from "@/lib/funnel";
@@ -299,6 +299,8 @@ export function usePoseDetection({ videoRef, isActive, stance = "orthodox", load
     summary.frameCount = frames.length;
     // How fast this device really analysed the round (null = too few frames to say).
     summary.frameIntervalMs = medianInterval(intervalsRef.current);
+    // How well the arms were seen this round (null = too few frames).
+    summary.armVisibility = medianOf(visSamplesRef.current);
 
     // Dominant camera quality across session frames
     const qualityCounts = {};

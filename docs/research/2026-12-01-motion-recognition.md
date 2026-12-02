@@ -113,8 +113,8 @@ turns). Not committed anywhere; landmarks not stored in the repo. Real stack, li
   of the shoulder–hip length), and a recoil time-out.
 
 ## 9. Round 4 (2026-12-02): second clip + first detector change
-Second clip from the owner: 12.5 s, gym, dim light, **side view** (fighter punches toward the bags),
-a different person. Not committed. Detector (before): 6 punches, **all typed "hook"**; by eye ≈ 11–13
+Second clip from the owner: 12.5 s, gym, dim light, **side view** (fighter punches toward the bags);
+the owner later confirmed all three free clips are of himself — so still ONE person in every test. Not committed. Detector (before): 6 punches, **all typed "hook"**; by eye ≈ 11–13
 (mostly lead-hand straights; 10 confident peaks used below). Arm visibility median 0.41.
 
 Correction to §8: the trace's "shoulder width collapses" reading was wrong — the detector already
@@ -138,4 +138,69 @@ any hand, ±0.6 s; "extra" = detections with no labelled peak, which includes pu
 - Caveat: two clips, truth by one labeller from small stills. Direction is clear, the exact
   percentages are not. CV suite 13/13 (one earlier run of the same code reported 12 passed with no
   failure listed; not reproduced).
+
+## 10. Round 5 (2026-12-02): third free clip — the best-case view
+10.5 s, 60 fps source, outdoors, even light, **front view, full body**, free shadowboxing with hooks
+and overhands; from ≈ 8.5 s the fighter stops and walks toward the camera in guard. Not committed.
+(Two more uploads, IMG_6181 / IMG_6182, are the clips already in the fixture — same durations.)
+
+- Detector (with the §9 change), lite @ 10 fps: **16 punches** — 8 "jab", 6 "cross", 2 "hook".
+- By eye (6 fps stills, one labeller): **≈ 16–18 punches, all before ≈ 8.3 s**, at least 5 of them
+  hooks / overhands.
+- Count: 14 detections fall inside the action (≈ 14 of ≈ 17) and **2 are after it** (8.5 s, 10.0 s —
+  while he walks toward the camera with his hands up). So the total looks right partly by accident.
+- Type: hooks and overhands thrown in combination are mostly typed jab / cross. Typing was built on
+  single, isolated hooks.
+- Pattern across the three clips: counting during action is now roughly 70–85%; **phantoms appear
+  when the fighter is NOT punching** (standing at the start of clip 1, walking in clip 3). That is
+  the next target, then typing in combinations.
+
+## 11. Round 6 (2026-12-02): phantoms while not punching — not separable with today's features
+The three phantoms seen by eye (clip 1 at 0.7 s standing; clip 3 at 8.6 s and 10.1 s walking) plus the
+one on fresh dumps of IMG_6155, compared with every real low-angle detection:
+
+| | peak elbow angle | extension | snap velocity | wrist travel |
+|---|---|---|---|---|
+| phantoms (4) | 35–56° | 0–0.12 | 0.038–0.114 | 0.31–0.47 |
+| real front-view straights with a low 2D angle (≥ 8 labelled, ~6 more by eye) | 28–59° | 0–2.1 | 0.015–0.099 | 0.32–0.67 |
+
+Example: real jab IMG_6153 @2.3 s = 51° / 0 / 0.039 / 0.41; phantom clip 3 @10.1 s = 35° / 0 / 0.038 / 0.38.
+A straight punch thrown at the camera barely opens the elbow in 2D, so it looks like a small hand
+movement in guard. **No threshold on these four numbers removes the phantoms without removing real
+jabs**, so no gate was added. Also: every one of these weak events gets confidence 0.8 ("high") —
+the confidence is not calibrated.
+What would separate them needs data we do not have: labelled no-punch footage (standing, bouncing,
+walking, feints) and then either a depth/forward-reach feature tuned on it or a small learned
+classifier on the landmark window. Requested from the owner.
+
+## 12. Round 7 (2026-12-02): freely licensed clips, run on the owner's laptop — and what they show
+Commons was reachable from the cloud session only for search (downloads refused by its robot policy),
+so the owner's laptop session downloaded two files in a browser, cut clips, labelled peaks by eye
+BEFORE running the system, and ran `scripts/punch-eval` (lite @ 10 fps, `lib/` unchanged from main).
+Sources: *Boxing Heavy Bag Analysis* (UncleSamPatriot, CC BY 4.0) and *(Objectif Tokyo 2020) Portrait
+Maïva Hamadouche* (Saint-Quentin-en-Yvelines, CC BY 3.0). Clips stay on the laptop; nothing in the repo.
+
+| clip | condition | truth | detected | matched | arm visibility (median) |
+|---|---|---|---|---|---|
+| clip01 | bag, from behind, full body | 6 | 5 | 3 | 0.18 |
+| clip02 | bag, from behind, partly slow motion | 2 | 1 | 1 | 0.12 |
+| clip03 | shadowboxing, side view | 5 | 3 | 2 | 0.26 |
+| clip04 | bag, side view, close, waist up | 4 | 9 | 2 | 0.31 |
+| idle01 | walking, shaking arms out | 0 | **4** | – | 0.39 |
+| idle02 | standing, talking | 0 | 0 | – | 0.89 |
+Total on the punching clips: recall 8/17, precision 8/18. One labeller, edited footage with camera cuts
+inside clips (the app never sees a cut), so these are indicative only.
+
+**The pattern over all 15 clips measured so far (arm visibility = median of the mean visibility of
+shoulders, elbows, wrists):**
+| arm visibility | clips | behaviour |
+|---|---|---|
+| 0.77–0.97 | 6 fixture clips, owner's clips 1 and 3, idle02 | 70–100% of punches found, 0–2 phantoms per clip |
+| 0.12–0.41 | owner's clip 2 (side), clip01–04, idle01 | about half found, as many wrong detections, types meaningless, 4 phantoms in 7.5 s idle |
+Nothing measured between 0.41 and 0.77.
+
+**Change:** `summary.armVisibility` is stored per round and `computeSessionConfidence` returns "low" below
+0.5 — the round is capped and shows the camera tips instead of a confident score. This does not make the
+detector better from the side or from behind; it stops the app from presenting those rounds as reliable.
+Not solved: phantoms in a well-seen front view (§11), punch types in combinations and from the side.
 
